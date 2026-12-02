@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Write a Review &ndash; HydroMax Shop</title>
+  <link rel="stylesheet" href="/product/retrieve/style.css"/>
+  <style>
+    .review-content { max-width: 640px; }
+    .review-form { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 20px; }
+    .review-form label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .review-form input, .review-form textarea { display: block; font: inherit; margin-bottom: 16px; }
+    .review-form input { min-width: 0; width: 8rem; }
+    .review-form textarea { width: 100%; resize: vertical; }
+    .review-form button:disabled { opacity: 0.65; cursor: wait; }
+    .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .message a:not([hidden]) { display: inline-block; margin-top: 6px; color: inherit; }
+
+    @media (max-width: 640px) {
+      .navbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 12px 16px; }
+      .nav-links { flex-wrap: wrap; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon" aria-hidden="true">&#128167;</span>
+      <span>HydroMax Shop</span>
+    </div>
+    <div class="nav-links">
+      <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
+      <a href="/product/retrieve/" class="nav-link">Products</a>
+      <a href="/review/retrieve/all/" class="nav-link">My Reviews</a>
+      <a href="/review/create/" class="nav-link" aria-current="page">Write a Review</a>
+      <button class="btn-logout" id="logoutButton" type="button">Logout</button>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="page-header-inner">
+      <h1>Write a Review</h1>
+      <p id="reviewProductName"></p>
+    </div>
+  </header>
+
+  <main class="main-content review-content">
+    <p id="reviewStatus" class="stats-bar" role="status">Loading product&hellip;</p>
+    <a id="chooseProductLink" href="/product/retrieve/" hidden>Choose a product</a>
+
+    <div id="reviewError" class="message error" hidden>
+      <p id="reviewErrorText" role="alert"></p>
+      <a id="signInLink" href="/auth/login/" hidden>Sign in</a>
+    </div>
+    <div id="reviewSuccess" class="message success" hidden>
+      <p id="reviewSuccessText" role="status"></p>
+      <a id="viewMyReviewsLink" href="/review/retrieve/all/">View My Reviews</a>
+    </div>
+
+    <form id="reviewForm" class="review-form" novalidate hidden>
+      <label for="rating">Rating (1 to 5)</label>
+      <input id="rating" name="rating" class="search-input" type="number" min="1" max="5" step="1" required/>
+
+      <label for="reviewText">Review</label>
+      <textarea id="reviewText" name="reviewText" class="search-input" rows="6" required></textarea>
+
+      <button id="submitReview" class="btn-review" type="submit">Submit Review</button>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 HydroMax Shop &middot; ST0525 Database Systems CA1</p>
+  </footer>
+
+  <script src="/review/create/script.js" defer></script>
+</body>
+</html>
