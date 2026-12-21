@@ -53,6 +53,9 @@ function renderReviews(reviews) {
     card.querySelector(".product-name").textContent = review.productName;
     card.querySelector(".product-price").textContent = `Rating: ${review.rating}/5`;
     card.querySelector(".review-text").textContent = review.reviewText;
+    const editLink = card.querySelector(".review-edit");
+    editLink.href = `/review/update/?reviewId=${encodeURIComponent(review.reviewId)}`;
+    editLink.setAttribute("aria-label", `Edit review for ${review.productName}`);
     setTimestamp(card.querySelector("[data-created-at]"), review.createdAt);
 
     if (review.updatedAt !== review.createdAt) {
