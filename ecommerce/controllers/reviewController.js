@@ -1,4 +1,5 @@
 const reviewModel = require("../models/reviewModel");
+const reviewUnavailableMessage = "Review not found or permission denied.";
 
 const creationValidationStatuses = new Map([
   ["Member does not exist.", 400],
@@ -12,12 +13,15 @@ const creationValidationStatuses = new Map([
 const updateValidationStatuses = new Map([
   ["Rating must be between 1 and 5.", 400],
   ["Review text cannot be empty.", 400],
-  ["Review not found or permission denied.", 404],
+  [reviewUnavailableMessage, 404],
 ]);
 
 // The review functions validate NULL as missing input.
 const toPostgresInteger = (value) =>
   Number.isInteger(value) && value >= -2147483648 && value <= 2147483647 ? value : null;
+
+const parseReviewId = (value) =>
+  /^[1-9]\d*$/.test(value) ? toPostgresInteger(Number(value)) : null;
 
 const createReview = async (req, res) => {
   const { productId, rating, reviewText } = req.body || {};
@@ -54,8 +58,8 @@ const getMyReviews = async (req, res) => {
 };
 
 const updateReview = async (req, res) => {
-  const reviewId = toPostgresInteger(Number(req.params.reviewId));
-  if (!/^[1-9]\d*$/.test(req.params.reviewId) || reviewId === null) {
+  const reviewId = parseReviewId(req.params.reviewId);
+  if (reviewId === null) {
     return res.status(400).json({ success: false, message: "Invalid review ID." });
   }
 
@@ -80,4 +84,23 @@ const updateReview = async (req, res) => {
   }
 };
 
-module.exports = { createReview, getMyReviews, updateReview };
+const deleteReview = async (req, res) => {
+  const reviewId = parseReviewId(req.params.reviewId);
+  if (reviewId === null) {
+    return res.status(400).json({ success: false, message: "Invalid review ID." });
+  }
+
+  try {
+    const deletedReviewId = await reviewModel.deleteReview(req.user.id, reviewId);
+    res.json({ success: true, reviewId: deletedReviewId });
+  } catch (err) {
+    if (err.code === "P0001" && err.message === reviewUnavailableMessage) {
+      return res.status(404).json({ success: false, message: reviewUnavailableMessage });
+    }
+
+    console.error("Failed to delete member review:", err);
+    res.status(500).json({ success: false, message: "Could not delete your review. Please try again." });
+  }
+};
+
+module.exports = { createReview, getMyReviews, updateReview, deleteReview };
