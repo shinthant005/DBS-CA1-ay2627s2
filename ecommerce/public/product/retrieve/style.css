@@ -319,3 +319,78 @@ body {
 
 .no-results-icon { font-size: 3rem; margin-bottom: 12px; }
 .no-results h3 { font-size: 1.1rem; margin-bottom: 6px; color: #555; }
+
+/* Product details and reviews */
+.product-details-link,
+.back-to-products,
+#message a {
+  color: #0f4c75;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.product-details-link {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.back-to-products {
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.product-detail {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 3fr;
+}
+
+.product-detail[hidden] { display: none; }
+.product-detail:hover { transform: none; }
+.product-detail .product-image-wrapper { height: auto; min-height: 130px; }
+.product-detail .product-description { display: block; }
+.product-detail .btn-review { display: block; width: fit-content; text-decoration: none; }
+
+.product-reviews { margin-top: 28px; }
+.product-reviews h2 { color: #1a1a2e; margin-bottom: 14px; }
+.review-list { display: grid; gap: 16px; }
+
+.review-card {
+  min-width: 0;
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  overflow-wrap: anywhere;
+}
+
+.review-heading,
+.comment-meta {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.review-heading { justify-content: space-between; }
+.review-heading h3 { font-size: 1rem; color: #1a1a2e; }
+.review-rating { color: #0f4c75; font-weight: 700; font-size: 0.9rem; }
+.review-timestamps, .comment-meta { font-size: 0.8rem; color: #555; }
+.review-timestamps, .comment-text { margin-top: 4px; }
+.review-text { margin: 12px 0; }
+.review-text, .comment-text { white-space: pre-wrap; line-height: 1.5; }
+.review-comments { border-top: 1px solid #e8ecf0; padding-top: 12px; }
+.review-comments h4 { margin-bottom: 10px; font-size: 0.9rem; }
+.review-empty, .comment-deleted { color: #555; font-style: italic; }
+
+.comment-list { list-style: none; }
+.comment-list > li + li { margin-top: 12px; }
+.comment-replies {
+  margin: 10px 0 0 clamp(6px, 1vw, 14px);
+  padding-inline-start: clamp(6px, 1vw, 14px);
+  border-inline-start: 2px solid #d1e4f0;
+}
+.comment-replies-deep { margin-inline-start: 0; padding-inline-start: 0; border: 0; }
+
+@media (max-width: 600px) {
+  .product-detail { grid-template-columns: 1fr; }
+}

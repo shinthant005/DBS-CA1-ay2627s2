@@ -19,6 +19,15 @@ const getReviews = async (memberId) => {
   return result.rows;
 };
 
+const getComments = async (reviewId) => {
+  const result = await query(
+    `SELECT COALESCE(json_agg(c ORDER BY c.comment_path), '[]'::json) AS comments
+     FROM public.get_comments($1::integer) AS c`,
+    [reviewId]
+  );
+  return result.rows[0].comments;
+};
+
 const updateReview = async (memberId, reviewId, rating, reviewText) => {
   const result = await query(
     "SELECT public.update_review($1::integer, $2::integer, $3::integer, $4::text) AS review_id",
@@ -35,4 +44,4 @@ const deleteReview = async (memberId, reviewId) => {
   return result.rows[0].reviewId;
 };
 
-module.exports = { createReview, getReviews, updateReview, deleteReview };
+module.exports = { createReview, getReviews, getComments, updateReview, deleteReview };

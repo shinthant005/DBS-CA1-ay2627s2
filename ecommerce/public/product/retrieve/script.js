@@ -1,4 +1,8 @@
 let allProducts = [];
+const detailDateFormat = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   const username = localStorage.getItem("username") || "User";
@@ -9,7 +13,12 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.href = "/auth/login";
     return;
   }
-  loadProducts();
+  const productId = new URLSearchParams(window.location.search).get("productId");
+  if (productId === null) {
+    loadProducts();
+  } else {
+    loadProductDetails(productId, token);
+  }
 });
 
 // =============================================================
@@ -88,6 +97,7 @@ function renderProducts(products) {
           <button type="button" class="btn-review" onclick="goToReview(${p.id})">
             ✍️ Write a Review
           </button>
+          <a class="product-details-link" href="/product/retrieve/?productId=${encodeURIComponent(p.id)}">View Details</a>
         </div>
       </div>`;
   }).join("");
@@ -113,6 +123,135 @@ function filterProducts() {
   renderProducts(filtered);
 }
 
+async function loadProductDetails(productId, token) {
+  document.getElementById("catalogView").hidden = true;
+  document.getElementById("catalogIntro").hidden = true;
+  document.getElementById("pageTitle").textContent = "Product Details";
+  document.getElementById("detailView").hidden = false;
+
+  if (!/^[1-9]\d*$/.test(productId) || Number(productId) > 2147483647) {
+    showError("Invalid product ID.");
+    return;
+  }
+
+  const status = document.getElementById("detailStatus");
+  status.hidden = false;
+  try {
+    const response = await fetch(`/api/product/retrieve/${productId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (response.status === 401 || response.status === 403) {
+      showError("Your session is invalid or has expired. Please sign in again.");
+      document.getElementById("signInLink").hidden = false;
+      return;
+    }
+
+    const data = await response.json();
+    if (!response.ok) {
+      showError(data.message || "Could not load the product details.");
+      return;
+    }
+
+    renderProductDetails(data.product);
+    renderReviews(data.reviews);
+  } catch {
+    showError("Could not load the product details. Please try again.");
+  } finally {
+    status.hidden = true;
+  }
+}
+
+function renderProductDetails(product) {
+  const stock = Number(product.stockQuantity);
+  document.getElementById("pageTitle").textContent = product.name;
+  document.title = `${product.name} – HydroMax Shop`;
+  document.getElementById("detailBadge").textContent = product.productType || "Bottle";
+  document.getElementById("detailDescription").textContent = product.description || "No description available.";
+  document.getElementById("detailCountry").textContent = `🌏 Made in ${product.country || "N/A"}`;
+  document.getElementById("detailPrice").textContent = `S$${Number(product.unitPrice).toFixed(2)}`;
+
+  const stockLabel = document.getElementById("detailStock");
+  stockLabel.textContent = stock === 0 ? "Out of Stock" : `${stock} in stock`;
+  stockLabel.classList.toggle("out", stock === 0);
+  stockLabel.classList.toggle("low", stock > 0 && stock < 20);
+
+  document.getElementById("detailWriteReview").href = `/review/create/?productId=${encodeURIComponent(product.id)}`;
+  document.getElementById("productDetails").hidden = false;
+}
+
+function renderReviews(reviews) {
+  const template = document.getElementById("productReviewTemplate");
+  const cards = document.createDocumentFragment();
+
+  for (const review of reviews) {
+    const card = template.content.cloneNode(true);
+    card.querySelector(".reviewer-name").textContent = review.memberUsername;
+    card.querySelector(".review-rating").textContent = `Rating: ${review.rating}/5`;
+    card.querySelector(".review-text").textContent = review.reviewText;
+    setDetailTimestamp(card.querySelector(".review-created"), review.createdAt);
+
+    if (review.updatedAt !== review.createdAt) {
+      setDetailTimestamp(card.querySelector(".review-updated"), review.updatedAt);
+      card.querySelector(".review-edited").hidden = false;
+    }
+
+    const comments = card.querySelector(".comment-list");
+    card.querySelector(".comment-empty").hidden = review.comments.length > 0;
+    comments.hidden = review.comments.length === 0;
+    renderComments(comments, review.comments);
+    cards.append(card);
+  }
+
+  document.getElementById("reviewList").replaceChildren(cards);
+  document.getElementById("noReviews").hidden = reviews.length > 0;
+  document.getElementById("productReviews").hidden = false;
+}
+
+function renderComments(thread, comments) {
+  const rendered = new Map();
+
+  // PostgreSQL returns each parent before its replies. Each review gets its own map.
+  for (const comment of comments) {
+    const item = document.createElement("li");
+    const text = document.createElement("p");
+    text.className = "comment-text";
+    text.textContent = comment.isDeleted ? "[Deleted comment]" : comment.commentText;
+
+    if (comment.isDeleted) {
+      text.classList.add("comment-deleted");
+    } else {
+      const meta = document.createElement("div");
+      meta.className = "comment-meta";
+      const author = document.createElement("strong");
+      author.textContent = comment.authorUsername;
+      const timestamp = document.createElement("time");
+      setDetailTimestamp(timestamp, comment.createdAt);
+      meta.append(author, timestamp);
+      item.append(meta);
+    }
+    item.append(text);
+
+    const parent = rendered.get(comment.parentCommentId);
+    if (parent) {
+      if (!parent.replies) {
+        parent.replies = document.createElement("ul");
+        parent.replies.className = "comment-list comment-replies";
+        parent.replies.classList.toggle("comment-replies-deep", comment.depth > 5);
+        parent.item.append(parent.replies);
+      }
+      parent.replies.append(item);
+    } else {
+      thread.append(item);
+    }
+    rendered.set(comment.commentId, { item });
+  }
+}
+
+function setDetailTimestamp(element, timestamp) {
+  element.dateTime = timestamp;
+  element.textContent = detailDateFormat.format(new Date(timestamp));
+}
+
 function goToReview(productId) {
   window.location.href = `/review/create/?productId=${productId}`;
 }
@@ -123,7 +262,6 @@ function logout() {
 }
 
 function showError(msg) {
-  const el = document.getElementById("message");
-  el.textContent = msg;
-  el.className = "message error";
+  document.getElementById("messageText").textContent = msg;
+  document.getElementById("message").hidden = false;
 }

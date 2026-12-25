@@ -25,14 +25,20 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="page-header-inner">
-      <h1>Our Products</h1>
-      <p>Discover our range of premium stainless steel bottles</p>
+      <h1 id="pageTitle">Our Products</h1>
+      <p id="catalogIntro">Discover our range of premium stainless steel bottles</p>
     </div>
   </div>
 
   <!-- Main Content -->
   <main class="main-content">
 
+    <div id="message" class="message error" role="alert" hidden>
+      <span id="messageText"></span>
+      <a id="signInLink" href="/auth/login/" hidden>Sign in</a>
+    </div>
+
+    <div id="catalogView">
     <!-- Search & Filter Bar -->
     <div class="filter-bar">
       <input type="text" id="searchInput" placeholder="🔍  Search products..." class="search-input" oninput="filterProducts()"/>
@@ -65,9 +71,6 @@
       <span id="productCount">Loading products...</span>
     </div>
 
-    <!-- Message -->
-    <div id="message" class="message hidden"></div>
-
     <!-- Product Grid -->
     <div class="product-grid" id="productGrid">
       <!-- Skeleton loaders -->
@@ -78,8 +81,55 @@
       <div class="product-card skeleton"></div>
       <div class="product-card skeleton"></div>
     </div>
+    </div>
+
+    <div id="detailView" hidden>
+      <a class="back-to-products" href="/product/retrieve/">← All Products</a>
+      <p id="detailStatus" class="stats-bar" role="status" hidden>Loading product details...</p>
+
+      <article id="productDetails" class="product-card product-detail" hidden>
+        <div class="product-image-wrapper">
+          <div class="product-image-placeholder" aria-hidden="true">🍶</div>
+          <span class="product-type-badge" id="detailBadge"></span>
+        </div>
+        <div class="product-body">
+          <p class="product-description" id="detailDescription"></p>
+          <p class="product-country" id="detailCountry"></p>
+          <div class="product-meta">
+            <span class="product-price" id="detailPrice"></span>
+            <span class="product-stock" id="detailStock"></span>
+          </div>
+          <a id="detailWriteReview" class="btn-review">✍️ Write a Review</a>
+        </div>
+      </article>
+
+      <section id="productReviews" class="product-reviews" aria-labelledby="reviewsHeading" hidden>
+        <h2 id="reviewsHeading">Product Reviews</h2>
+        <p id="noReviews" class="review-empty" hidden>There are no reviews for this product yet.</p>
+        <div id="reviewList" class="review-list"></div>
+      </section>
+    </div>
 
   </main>
+
+  <template id="productReviewTemplate">
+    <article class="review-card">
+      <header class="review-heading">
+        <h3 class="reviewer-name"></h3>
+        <p class="review-rating"></p>
+      </header>
+      <p class="review-timestamps">
+        Posted <time class="review-created"></time>
+        <span class="review-edited" hidden> · Updated <time class="review-updated"></time></span>
+      </p>
+      <p class="review-text"></p>
+      <div class="review-comments">
+        <h4>Comments</h4>
+        <p class="comment-empty review-empty" hidden>No comments yet.</p>
+        <ul class="comment-list"></ul>
+      </div>
+    </article>
+  </template>
 
   <footer class="footer">
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>

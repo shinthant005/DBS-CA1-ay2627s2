@@ -57,6 +57,26 @@ const getMyReviews = async (req, res) => {
   }
 };
 
+const getReviewComments = async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const reviewId = parseReviewId(req.params.reviewId);
+  if (reviewId === null) {
+    return res.status(400).json({ success: false, message: "Invalid review ID." });
+  }
+
+  try {
+    const comments = await reviewModel.getComments(reviewId);
+    res.json({ success: true, comments });
+  } catch (err) {
+    if (err.code === "P0001" && err.message === "Review does not exist.") {
+      return res.status(404).json({ success: false, message: "Review not found." });
+    }
+
+    console.error("Failed to retrieve review comments:", err.code || err.name);
+    res.status(500).json({ success: false, message: "Could not load the comments. Please try again." });
+  }
+};
+
 const updateReview = async (req, res) => {
   const reviewId = parseReviewId(req.params.reviewId);
   if (reviewId === null) {
@@ -103,4 +123,4 @@ const deleteReview = async (req, res) => {
   }
 };
 
-module.exports = { createReview, getMyReviews, updateReview, deleteReview };
+module.exports = { createReview, getMyReviews, getReviewComments, updateReview, deleteReview };
