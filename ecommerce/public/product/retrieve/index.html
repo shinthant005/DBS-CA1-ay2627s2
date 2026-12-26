@@ -125,10 +125,25 @@
       <p class="review-text"></p>
       <div class="review-comments">
         <h4>Comments</h4>
+        <p class="comment-status" role="status" tabindex="-1"></p>
         <p class="comment-empty review-empty" hidden>No comments yet.</p>
         <ul class="comment-list"></ul>
+        <div class="comment-composer"></div>
       </div>
     </article>
+  </template>
+
+  <template id="commentFormTemplate">
+    <form class="comment-form">
+      <label>
+        <span class="comment-form-label"></span>
+        <textarea name="commentText" rows="2"></textarea>
+      </label>
+      <div class="comment-actions">
+        <button class="comment-submit" type="submit"></button>
+        <button class="comment-cancel" type="button" hidden>Cancel</button>
+      </div>
+    </form>
   </template>
 
   <footer class="footer">

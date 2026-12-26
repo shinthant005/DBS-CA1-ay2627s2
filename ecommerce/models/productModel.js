@@ -1,4 +1,5 @@
 const { query } = require("../config/database");
+const { commentThreadSql } = require("./commentModel");
 
 const getAllProducts = async () => {
   const result = await query("SELECT * FROM public.product ORDER BY id");
@@ -19,10 +20,7 @@ const getProductWithReviews = async (id) => {
               FROM (
                 SELECT r.review_id AS id, r.product_id, r.member_id, r.member_username,
                        r.rating, r.review_text, r.created_at, r.updated_at,
-                       COALESCE((
-                         SELECT json_agg(c ORDER BY c.comment_path)
-                         FROM public.get_comments(r.review_id) AS c
-                       ), '[]'::json) AS comments
+                       (${commentThreadSql("r.review_id")}) AS comments
                 FROM public.get_reviews_by_product($1::integer) AS r
               ) AS review
             ), '[]'::json) AS reviews

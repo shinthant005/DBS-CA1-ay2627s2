@@ -391,6 +391,53 @@ body {
 }
 .comment-replies-deep { margin-inline-start: 0; padding-inline-start: 0; border: 0; }
 
+.comment-status {
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+  color: #155b49;
+}
+
+.comment-status:empty { margin-bottom: 0; }
+.comment-status-error { color: #9b2635; }
+
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.comment-actions button {
+  padding: 5px 10px;
+  border: 1px solid #c8dce8;
+  border-radius: 6px;
+  background: #f0f7ff;
+  color: #0f4c75;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.comment-actions button:hover { border-color: #1b6ca8; }
+.comment-actions button:disabled { opacity: 0.6; cursor: wait; }
+.comment-actions .comment-submit { background: #0f4c75; color: #fff; }
+.comment-actions .comment-delete { background: #fff5f5; color: #9b2635; border-color: #eac4c9; }
+
+.comment-form { margin-top: 10px; }
+.comment-form label { display: block; color: #333; font-size: 0.88rem; font-weight: 600; }
+.comment-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #aebfce;
+  border-radius: 6px;
+  color: #333;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
 @media (max-width: 600px) {
   .product-detail { grid-template-columns: 1fr; }
 }

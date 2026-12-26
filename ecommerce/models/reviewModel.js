@@ -1,4 +1,5 @@
 const { query } = require("../config/database");
+const { commentThreadSql } = require("./commentModel");
 
 const createReview = async (memberId, productId, rating, reviewText) => {
   const result = await query(
@@ -20,11 +21,7 @@ const getReviews = async (memberId) => {
 };
 
 const getComments = async (reviewId) => {
-  const result = await query(
-    `SELECT COALESCE(json_agg(c ORDER BY c.comment_path), '[]'::json) AS comments
-     FROM public.get_comments($1::integer) AS c`,
-    [reviewId]
-  );
+  const result = await query(commentThreadSql("$1::integer"), [reviewId]);
   return result.rows[0].comments;
 };
 

@@ -17,31 +17,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (productId === null) {
     loadProducts();
   } else {
-    loadProductDetails(productId, token);
+    const memberId = Number(localStorage.getItem("memberId"));
+    loadProductDetails(productId, { token, memberId });
   }
 });
-
-// =============================================================
-// TODO: Implement this function to create a comment
-// This function should:
-// 1. Read the review ID and comment text from the form
-// 2. Send a POST request to /api/comment/create
-// 3. Display a success or error message
-// =============================================================
-function createComment(reviewId) {
-  // TODO: Students to implement this function
-}
-
-// =============================================================
-// TODO: Implement this function to delete a comment
-// This function should:
-// 1. Read the comment ID from the form
-// 2. Send a DELETE request to /api/comment/delete
-// 3. Display a success or error message
-// =============================================================
-function deleteComment(commentId) {
-  // TODO: Students to implement this function
-}
 
 async function loadProducts() {
   const token = localStorage.getItem("token");
@@ -123,7 +102,7 @@ function filterProducts() {
   renderProducts(filtered);
 }
 
-async function loadProductDetails(productId, token) {
+async function loadProductDetails(productId, session) {
   document.getElementById("catalogView").hidden = true;
   document.getElementById("catalogIntro").hidden = true;
   document.getElementById("pageTitle").textContent = "Product Details";
@@ -138,7 +117,7 @@ async function loadProductDetails(productId, token) {
   status.hidden = false;
   try {
     const response = await fetch(`/api/product/retrieve/${productId}`, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${session.token}` },
     });
     if (response.status === 401 || response.status === 403) {
       showError("Your session is invalid or has expired. Please sign in again.");
@@ -153,7 +132,7 @@ async function loadProductDetails(productId, token) {
     }
 
     renderProductDetails(data.product);
-    renderReviews(data.reviews);
+    renderReviews(data.reviews, session);
   } catch {
     showError("Could not load the product details. Please try again.");
   } finally {
@@ -179,12 +158,13 @@ function renderProductDetails(product) {
   document.getElementById("productDetails").hidden = false;
 }
 
-function renderReviews(reviews) {
+function renderReviews(reviews, session) {
   const template = document.getElementById("productReviewTemplate");
   const cards = document.createDocumentFragment();
 
   for (const review of reviews) {
     const card = template.content.cloneNode(true);
+    card.querySelector(".review-card").dataset.reviewId = review.id;
     card.querySelector(".reviewer-name").textContent = review.memberUsername;
     card.querySelector(".review-rating").textContent = `Rating: ${review.rating}/5`;
     card.querySelector(".review-text").textContent = review.reviewText;
@@ -195,10 +175,13 @@ function renderReviews(reviews) {
       card.querySelector(".review-edited").hidden = false;
     }
 
-    const comments = card.querySelector(".comment-list");
-    card.querySelector(".comment-empty").hidden = review.comments.length > 0;
-    comments.hidden = review.comments.length === 0;
-    renderComments(comments, review.comments);
+    const discussion = card.querySelector(".review-comments");
+    if (session.memberId > 0 && session.memberId !== review.memberId) {
+      discussion.querySelector(".comment-composer").append(
+        makeCommentForm(discussion, review, session)
+      );
+    }
+    renderDiscussion(discussion, review, review.comments, session);
     cards.append(card);
   }
 
@@ -207,12 +190,15 @@ function renderReviews(reviews) {
   document.getElementById("productReviews").hidden = false;
 }
 
-function renderComments(thread, comments) {
+function renderDiscussion(discussion, review, comments, session) {
+  const thread = discussion.querySelector(".comment-list");
+  const items = document.createDocumentFragment();
   const rendered = new Map();
 
   // PostgreSQL returns each parent before its replies. Each review gets its own map.
   for (const comment of comments) {
     const item = document.createElement("li");
+    item.dataset.commentId = comment.commentId;
     const text = document.createElement("p");
     text.className = "comment-text";
     text.textContent = comment.isDeleted ? "[Deleted comment]" : comment.commentText;
@@ -230,6 +216,9 @@ function renderComments(thread, comments) {
       item.append(meta);
     }
     item.append(text);
+    if (!comment.isDeleted && session.memberId > 0) {
+      addCommentActions(item, discussion, review, comment, session);
+    }
 
     const parent = rendered.get(comment.parentCommentId);
     if (parent) {
@@ -241,10 +230,125 @@ function renderComments(thread, comments) {
       }
       parent.replies.append(item);
     } else {
-      thread.append(item);
+      items.append(item);
     }
     rendered.set(comment.commentId, { item });
   }
+
+  thread.replaceChildren(items);
+  thread.hidden = comments.length === 0;
+  discussion.querySelector(".comment-empty").hidden = comments.length > 0;
+}
+
+function addCommentActions(item, discussion, review, comment, session) {
+  const actions = document.createElement("div");
+  actions.className = "comment-actions";
+  const isCommentAuthor = session.memberId === comment.memberId;
+
+  if (session.memberId !== review.memberId || !isCommentAuthor) {
+    const reply = document.createElement("button");
+    reply.type = "button";
+    reply.textContent = "Reply";
+    reply.setAttribute("aria-expanded", "false");
+    reply.addEventListener("click", () => {
+      const form = makeCommentForm(discussion, review, session, comment.commentId);
+      const close = () => {
+        form.remove();
+        reply.hidden = false;
+        reply.setAttribute("aria-expanded", "false");
+        reply.focus();
+      };
+      const cancel = form.querySelector(".comment-cancel");
+      cancel.hidden = false;
+      cancel.addEventListener("click", close);
+      reply.setAttribute("aria-expanded", "true");
+      reply.hidden = true;
+      actions.after(form);
+      form.elements.commentText.focus();
+    });
+    actions.append(reply);
+  }
+
+  if (isCommentAuthor) {
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "comment-delete";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => {
+      if (!window.confirm("Delete this comment? Existing replies will remain visible.")) return;
+      saveCommentChange(discussion, review, session, {
+        path: `/api/comment/delete/${comment.commentId}`,
+        method: "DELETE",
+        successMessage: "Comment deleted.",
+      });
+    });
+    actions.append(remove);
+  }
+
+  if (actions.childElementCount) item.append(actions);
+}
+
+function makeCommentForm(discussion, review, session, parentCommentId = null) {
+  const template = document.getElementById("commentFormTemplate");
+  const form = template.content.querySelector("form").cloneNode(true);
+  const isReply = parentCommentId !== null;
+  form.querySelector(".comment-form-label").textContent = isReply ? "Write a reply" : "Add a comment";
+  form.querySelector(".comment-submit").textContent = isReply ? "Post reply" : "Post comment";
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const saved = await saveCommentChange(discussion, review, session, {
+      path: "/api/comment/create",
+      method: "POST",
+      body: { reviewId: review.id, parentCommentId, commentText: form.elements.commentText.value },
+      successMessage: isReply ? "Reply posted." : "Comment posted.",
+    });
+    if (saved) form.reset();
+  });
+  return form;
+}
+
+async function saveCommentChange(discussion, review, session, change) {
+  if (discussion.getAttribute("aria-busy") === "true") return false;
+  discussion.setAttribute("aria-busy", "true");
+  const status = discussion.querySelector(".comment-status");
+  const controls = discussion.querySelectorAll("button, textarea");
+  controls.forEach((control) => { control.disabled = true; });
+  status.textContent = "";
+  status.classList.remove("comment-status-error");
+
+  const authHeaders = { Authorization: `Bearer ${session.token}` };
+  let saved = false;
+  try {
+    const response = await fetch(change.path, {
+      method: change.method,
+      headers: change.body ? { ...authHeaders, "Content-Type": "application/json" } : authHeaders,
+      body: change.body ? JSON.stringify(change.body) : undefined,
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      status.classList.add("comment-status-error");
+      status.textContent = data.message || "Could not save the comment change. Please try again.";
+      return false;
+    }
+    saved = true;
+
+    const refreshed = await fetch(`/api/review/retrieve/${review.id}/comments`, { headers: authHeaders });
+    if (!refreshed.ok) throw new Error("Discussion refresh failed");
+    const { comments } = await refreshed.json();
+    renderDiscussion(discussion, review, comments, session);
+    status.textContent = change.successMessage;
+  } catch {
+    status.classList.add("comment-status-error");
+    status.textContent = saved
+      ? `${change.successMessage} Reload the page to update the discussion.`
+      : "Could not save the comment change. Please try again.";
+  } finally {
+    controls.forEach((control) => { control.disabled = false; });
+    discussion.removeAttribute("aria-busy");
+    status.focus({ preventScroll: true });
+  }
+  return saved;
 }
 
 function setDetailTimestamp(element, timestamp) {
