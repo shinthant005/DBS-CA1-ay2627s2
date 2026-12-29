@@ -14,14 +14,20 @@
       <span class="nav-icon">💧</span>
       <span>HydroMax Shop</span>
     </div>
-    <div class="nav-links">
+    <div class="nav-links" id="adminNavigation" hidden>
       <span class="nav-welcome">Admin: <strong id="navUsername">Admin</strong></span>
       <button class="btn-logout" id="logout" type="button">Logout</button>
     </div>
   </nav>
 
+  <section class="dashboard-main" id="dashboardAccess" aria-label="Dashboard access">
+    <h1 class="page-title">Sales Order Summary</h1>
+    <p id="accessStatus" role="status">Checking administrator access&hellip;</p>
+    <a id="dashboardSignIn" href="/auth/login/" hidden>Sign in</a>
+  </section>
+
   <!-- Page Layout -->
-  <div class="dashboard-layout">
+  <div class="dashboard-layout" id="dashboardContent" hidden>
 
     <!-- Sidebar -->
     <aside class="sidebar">

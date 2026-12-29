@@ -38,7 +38,7 @@ Maximize the browser, use desktop zoom at 100%, and keep the address bar visible
 2. **Combined filters.** Enter **1 February 2025** as Start Date and **30 April 2025** as End Date. Select **Female**, **Insulated Bottle**, and **Quantity sold (highest first)**. Click **Apply Filters**. Capture the filters, visible **Export CSV** button, and the rows for product IDs **2, 11, 3, 19** in that sequence.
 3. **Invalid range.** Keep the combined settings and swap the dates. Click **Apply Filters** and capture the **Start date must be on or before end date.** message.
 4. **Empty results.** Click **Reset Filters**, enter **1 January 1900** through **2 January 1900**, then click **Apply Filters**. Capture **0 products**, **No completed sales match these filters.**, and the disabled export button.
-5. **USER access.** Open a private window and sign in with a normal USER account. Paste the dashboard URL into that window. Capture **Access denied. Admins only.** and the disabled export button.
+5. **USER access.** Open a private window and sign in with a normal USER account. Paste the dashboard URL into that window. Capture **Access denied. Admins only.** and the **Sign in** link. The dashboard, filters, results, and export control are hidden.
 
 ## Check the downloaded CSV
 

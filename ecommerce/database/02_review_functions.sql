@@ -10,6 +10,8 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
     v_review_id INTEGER;
+    v_review_text TEXT;
+    v_whitespace CONSTANT TEXT := U&'[[:space:]\0085\00A0\1680\2000-\200A\2028\2029\202F\205F\3000\FEFF]';
 BEGIN
     -- Validate member
     IF NOT EXISTS (
@@ -36,8 +38,10 @@ BEGIN
     END IF;
 
     -- Validate review text
-    IF p_review_text IS NULL
-       OR TRIM(p_review_text) = '' THEN
+    v_review_text := regexp_replace(
+        p_review_text COLLATE "C", '^' || v_whitespace || '+|' || v_whitespace || '+$', '', 'g'
+    );
+    IF v_review_text IS NULL OR v_review_text = '' THEN
         RAISE EXCEPTION 'Review text cannot be empty.';
     END IF;
 
@@ -66,7 +70,7 @@ BEGIN
         p_member_id,
         p_product_id,
         p_rating,
-        TRIM(p_review_text)
+        v_review_text
     )
     ON CONFLICT (member_id, product_id)
     DO NOTHING
@@ -135,6 +139,8 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
     v_review_id INTEGER;
+    v_review_text TEXT;
+    v_whitespace CONSTANT TEXT := U&'[[:space:]\0085\00A0\1680\2000-\200A\2028\2029\202F\205F\3000\FEFF]';
 BEGIN
     IF p_rating IS NULL
        OR p_rating NOT BETWEEN 1 AND 5 THEN
@@ -142,8 +148,10 @@ BEGIN
             'Rating must be between 1 and 5.';
     END IF;
 
-    IF p_review_text IS NULL
-       OR TRIM(p_review_text) = '' THEN
+    v_review_text := regexp_replace(
+        p_review_text COLLATE "C", '^' || v_whitespace || '+|' || v_whitespace || '+$', '', 'g'
+    );
+    IF v_review_text IS NULL OR v_review_text = '' THEN
         RAISE EXCEPTION
             'Review text cannot be empty.';
     END IF;
@@ -151,7 +159,7 @@ BEGIN
     UPDATE public.review
     SET
         rating = p_rating,
-        review_text = TRIM(p_review_text),
+        review_text = v_review_text,
         updated_at = CURRENT_TIMESTAMP
     WHERE id = p_review_id
       AND member_id = p_member_id

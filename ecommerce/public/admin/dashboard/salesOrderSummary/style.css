@@ -68,6 +68,19 @@ body {
   flex: 1;
 }
 
+.dashboard-layout[hidden],
+#adminNavigation[hidden] {
+  display: none;
+}
+
+#accessStatus {
+  margin: 12px 0;
+}
+
+#dashboardSignIn {
+  color: #0f4c75;
+}
+
 /* ── Sidebar ── */
 .sidebar {
   width: 220px;

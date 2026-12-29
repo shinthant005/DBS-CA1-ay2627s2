@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delete Review &ndash; HydroMax Shop</title>
+  <link rel="stylesheet" href="/product/retrieve/style.css"/>
+  <style>
+    .review-content { max-width: 640px; }
+    .review-summary { padding: 20px; overflow-wrap: anywhere; }
+    .review-summary[hidden] { display: none; }
+    .review-summary h2, .review-summary p { margin-bottom: 10px; }
+    #reviewText { white-space: pre-wrap; line-height: 1.5; }
+    .review-dates { color: #666; font-size: 0.85rem; }
+    .review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .review-actions a { text-decoration: none; }
+    .review-delete { background: #a32b36; }
+    .review-delete:disabled { opacity: 0.65; cursor: wait; }
+    .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .message a:not([hidden]) { display: inline-block; margin-top: 6px; color: inherit; }
+    .back-link { display: inline-block; margin-top: 16px; color: #0f4c75; }
+
+    @media (max-width: 640px) {
+      .navbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 12px 16px; }
+      .nav-links { flex-wrap: wrap; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon" aria-hidden="true">&#128167;</span>
+      <span>HydroMax Shop</span>
+    </div>
+    <div class="nav-links">
+      <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
+      <a href="/product/retrieve/" class="nav-link">Products</a>
+      <a href="/review/retrieve/all/" class="nav-link">My Reviews</a>
+      <a href="/review/create/" class="nav-link">Write a Review</a>
+      <button class="btn-logout" id="logoutButton" type="button">Logout</button>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="page-header-inner">
+      <h1>Delete Review</h1>
+    </div>
+  </header>
+
+  <main class="main-content review-content">
+    <p id="reviewStatus" class="stats-bar" role="status">Loading review&hellip;</p>
+    <div id="reviewError" class="message error" hidden>
+      <p id="reviewErrorText" role="alert"></p>
+      <a id="signInLink" href="/auth/login/" hidden>Sign in</a>
+    </div>
+    <p id="reviewSuccess" class="message success" role="status" tabindex="-1" hidden>Review deleted successfully.</p>
+
+    <form id="deleteReviewForm" class="product-card review-summary" aria-describedby="deleteWarning" hidden>
+      <h2 id="reviewProductName" class="product-name"></h2>
+      <p id="reviewRating" class="product-price"></p>
+      <p id="reviewText"></p>
+      <p class="review-dates">Posted <time id="createdAt"></time></p>
+      <p class="review-dates" id="updatedRow" hidden>Updated <time id="updatedAt"></time></p>
+      <p id="deleteWarning">Deleting this review permanently removes it and all associated comments and replies.</p>
+      <div class="review-actions">
+        <a class="btn-review" href="/review/retrieve/all/">Cancel</a>
+        <button id="confirmDelete" class="btn-review review-delete" type="submit">Confirm Delete</button>
+      </div>
+    </form>
+
+    <a id="backToReviews" class="back-link" href="/review/retrieve/all/" hidden>Back to My Reviews</a>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 HydroMax Shop &middot; ST0525 Database Systems CA1</p>
+  </footer>
+
+  <script src="/review/delete/script.js" defer></script>
+</body>
+</html>

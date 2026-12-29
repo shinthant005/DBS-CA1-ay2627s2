@@ -23,7 +23,7 @@ CREATE TABLE public.review (
         CHECK (rating BETWEEN 1 AND 5),
 
     CONSTRAINT chk_review_text
-        CHECK (LENGTH(TRIM(review_text)) > 0),
+        CHECK (review_text COLLATE "C" ~ U&'[^[:space:]\0085\00A0\1680\2000-\200A\2028\2029\202F\205F\3000\FEFF]'),
 
     CONSTRAINT uq_member_product_review
         UNIQUE (member_id, product_id)
@@ -56,13 +56,15 @@ CREATE TABLE public.comment (
         REFERENCES public.comment(id, review_id),
 
     CONSTRAINT chk_comment_parent
-        CHECK (parent_comment_id <> id),
+        -- Replies use increasing identity IDs. A chain that always leads to a
+        -- smaller ID cannot contain a cycle, even after direct SQL updates.
+        CHECK (parent_comment_id < id),
 
     CONSTRAINT chk_comment_text
         CHECK (
             (deleted_at IS NULL
              AND comment_text IS NOT NULL
-             AND LENGTH(TRIM(comment_text)) > 0)
+             AND comment_text COLLATE "C" ~ U&'[^[:space:]\0085\00A0\1680\2000-\200A\2028\2029\202F\205F\3000\FEFF]')
             OR
             (deleted_at IS NOT NULL
              AND comment_text IS NULL)

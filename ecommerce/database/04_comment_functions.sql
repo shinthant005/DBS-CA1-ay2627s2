@@ -14,6 +14,7 @@ DECLARE
     v_parent public.comment%ROWTYPE;
     v_comment_text TEXT;
     v_comment_id INTEGER;
+    v_whitespace CONSTANT TEXT := U&'[[:space:]\0085\00A0\1680\2000-\200A\2028\2029\202F\205F\3000\FEFF]';
 BEGIN
     PERFORM 1 FROM public.member AS m WHERE m.id = p_member_id FOR KEY SHARE;
     IF NOT FOUND THEN
@@ -28,7 +29,9 @@ BEGIN
         RAISE EXCEPTION 'Review does not exist.';
     END IF;
 
-    v_comment_text := regexp_replace(p_comment_text, '^[[:space:]]+|[[:space:]]+$', '', 'g');
+    v_comment_text := regexp_replace(
+        p_comment_text COLLATE "C", '^' || v_whitespace || '+|' || v_whitespace || '+$', '', 'g'
+    );
     IF v_comment_text IS NULL OR v_comment_text = '' THEN
         RAISE EXCEPTION 'Comment text cannot be empty.';
     END IF;
